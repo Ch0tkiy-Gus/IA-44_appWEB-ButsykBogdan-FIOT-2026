@@ -19,6 +19,7 @@
         <nav class="main-nav" id="main-nav">
             <a href="index.html">Каталог</a>
             <a href="about.html">Про проєкт</a>
+            <a href="#" id="open-auth-btn">Увійти</a>
         </nav>
         
         <form class="search-form" action="#" method="GET">
@@ -137,5 +138,80 @@
             document.getElementById('main-nav').classList.toggle('active');
         });
     </script>
+
+    <div class="auth-modal" id="auth-modal">
+    <div class="auth-modal-content">
+        <span class="auth-close" id="auth-close">&times;</span>
+        <h2>Авторизація</h2>
+        <form id="auth-form" novalidate>
+            <div class="auth-field">
+                <label for="auth-email">Email</label>
+                <input type="email" id="auth-email" placeholder="example@gmail.com">
+                <span class="auth-error" id="email-error"></span>
+            </div>
+            <div class="auth-field">
+                <label for="auth-password">Пароль</label>
+                <input type="password" id="auth-password" placeholder="Мінімум 6 символів">
+                <span class="auth-error" id="password-error"></span>
+            </div>
+            <button type="submit" class="auth-submit">Увійти</button>
+            <div class="auth-success" id="auth-success"></div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const authModal = document.getElementById('auth-modal');
+    const openAuthBtn = document.getElementById('open-auth-btn');
+    const closeAuthBtn = document.getElementById('auth-close');
+    const authForm = document.getElementById('auth-form');
+
+    openAuthBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        authModal.classList.add('open');
+    });
+
+    closeAuthBtn.addEventListener('click', () => {
+        authModal.classList.remove('open');
+    });
+
+    window.addEventListener('click', (e) => {
+        if (e.target === authModal) authModal.classList.remove('open');
+    });
+
+    authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value.trim();
+        const emailError = document.getElementById('email-error');
+        const passwordError = document.getElementById('password-error');
+        const authSuccess = document.getElementById('auth-success');
+
+        emailError.textContent = '';
+        passwordError.textContent = '';
+        authSuccess.textContent = '';
+
+        let isValid = true;
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            emailError.textContent = 'Введіть коректний email';
+            isValid = false;
+        }
+
+        if (password.length < 6) {
+            passwordError.textContent = 'Пароль має містити щонайменше 6 символів';
+            isValid = false;
+        }
+
+        if (isValid) {
+            authSuccess.textContent = 'Успішний вхід!';
+            setTimeout(() => {
+                authModal.classList.remove('open');
+                authForm.reset();
+                authSuccess.textContent = '';
+            }, 1200);
+        }
+    });
+</script>
 </body>
 </html>
