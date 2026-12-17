@@ -50,62 +50,10 @@
 
             <section class="mod-catalog">
                 <h2>Популярні модифікації</h2>
-                
-                <details class="mod-card">
-                    <summary>
-                        <span class="mod-title">Покращений інтерфейс Valheim</span>
-                        <span class="mod-category">Категорія: Інтерфейс</span>
-                    </summary>
-                    <div class="mod-expanded-content">
-                        <div class="mod-info">
-                            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=300&auto=format&fit=crop" alt="Мініатюра" class="mod-thumbnail">
-                            <div class="mod-text">
-                                <p>Модифікація робить інвентар зручнішим і покращує читабельність ігрового інтерфейсу, зберігаючи оригінальний стиль гри.</p>
-                            </div>
-                        </div>
-                        <table class="mod-table">
-                            <thead>
-                                <tr>
-                                    <th>Характеристика</th>
-                                    <th>Значення</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr><td>Версія моду</td><td>v1.4.2</td></tr>
-                                <tr><td>Підтримувана гра</td><td>Valheim</td></tr>
-                                <tr><td>Розмір файлу</td><td>15 MB</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </details>
-
-                <details class="mod-card">
-                    <summary>
-                        <span class="mod-title">Реалістичні текстури води</span>
-                        <span class="mod-category">Категорія: Графіка</span>
-                    </summary>
-                    <div class="mod-expanded-content">
-                        <div class="mod-info">
-                            <img src="https://images.unsplash.com/photo-1473448912268-2022ce9509d8?q=80&w=300&auto=format&fit=crop" alt="Текстури води" class="mod-thumbnail">
-                            <div class="mod-text">
-                                <p>Пакет текстур високої роздільної здатності, який додає реалістичні відображення та фізику води у гру.</p>
-                            </div>
-                        </div>
-                        <table class="mod-table">
-                            <thead>
-                                <tr>
-                                    <th>Характеристика</th>
-                                    <th>Значення</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr><td>Версія моду</td><td>v2.1.0</td></tr>
-                                <tr><td>Підтримувана гра</td><td>Minecraft</td></tr>
-                                <tr><td>Розмір файлу</td><td>120 MB</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </details>
+                <p style="color: #6b7280; margin-bottom: 1rem; font-size: 0.9rem;">
+                    Натисніть на будь-яку картку, щоб відкрити детальний опис у модальному вікні.
+                </p>
+                <div class="mod-list" id="mod-list"></div>
             </section>
         </div>
     </main>
@@ -132,86 +80,207 @@
         </div>
     </footer>
 
+    <div class="auth-modal" id="auth-modal">
+        <div class="auth-modal-content">
+            <span class="auth-close" id="auth-close">&times;</span>
+            <h2>Авторизація</h2>
+            <form id="auth-form" novalidate>
+                <div class="auth-field">
+                    <label for="auth-email">Email</label>
+                    <input type="email" id="auth-email" placeholder="example@gmail.com">
+                    <span class="auth-error" id="email-error"></span>
+                </div>
+                <div class="auth-field">
+                    <label for="auth-password">Пароль</label>
+                    <input type="password" id="auth-password" placeholder="Мінімум 6 символів">
+                    <span class="auth-error" id="password-error"></span>
+                </div>
+                <button type="submit" class="auth-submit">Увійти</button>
+                <div class="auth-success" id="auth-success"></div>
+            </form>
+        </div>
+    </div>
+
+    <div class="mod-modal" id="mod-modal">
+        <div class="mod-modal-content">
+            <span class="mod-modal-close" id="mod-modal-close">&times;</span>
+            <h2 id="mod-modal-title"></h2>
+            <span class="mod-modal-category" id="mod-modal-category"></span>
+            <div class="mod-info" style="margin-top: 1rem;">
+                <img src="" alt="Мініатюра" id="mod-modal-img" class="mod-thumbnail">
+                <div class="mod-text">
+                    <p id="mod-modal-desc"></p>
+                </div>
+            </div>
+            <table class="mod-table">
+                <thead>
+                    <tr>
+                        <th>Характеристика</th>
+                        <th>Значення</th>
+                    </tr>
+                </thead>
+                <tbody id="mod-modal-specs"></tbody>
+            </table>
+        </div>
+    </div>
+
     <script>
         document.getElementById('burger-btn').addEventListener('click', function() {
             this.classList.toggle('active');
             document.getElementById('main-nav').classList.toggle('active');
         });
+
+        const authModal = document.getElementById('auth-modal');
+        const openAuthBtn = document.getElementById('open-auth-btn');
+        const closeAuthBtn = document.getElementById('auth-close');
+        const authForm = document.getElementById('auth-form');
+
+        openAuthBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            authModal.classList.add('open');
+        });
+
+        closeAuthBtn.addEventListener('click', () => {
+            authModal.classList.remove('open');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === authModal) authModal.classList.remove('open');
+        });
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value.trim();
+            const emailError = document.getElementById('email-error');
+            const passwordError = document.getElementById('password-error');
+            const authSuccess = document.getElementById('auth-success');
+
+            emailError.textContent = '';
+            passwordError.textContent = '';
+            authSuccess.textContent = '';
+
+            let isValid = true;
+
+            if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                emailError.textContent = 'Введіть коректний email';
+                isValid = false;
+            }
+
+            if (password.length < 6) {
+                passwordError.textContent = 'Пароль має містити щонайменше 6 символів';
+                isValid = false;
+            }
+
+            if (isValid) {
+                authSuccess.textContent = 'Успішний вхід!';
+                setTimeout(() => {
+                    authModal.classList.remove('open');
+                    authForm.reset();
+                    authSuccess.textContent = '';
+                }, 1200);
+            }
+        });
+
+        const modsData = [
+            {
+                id: 1,
+                title: 'Покращений інтерфейс Valheim',
+                category: 'Інтерфейс',
+                image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=300&auto=format&fit=crop',
+                description: 'Модифікація робить інвентар зручнішим і покращує читабельність ігрового інтерфейсу, зберігаючи оригінальний стиль гри.',
+                version: 'v1.4.2',
+                game: 'Valheim',
+                size: '15 MB'
+            },
+            {
+                id: 2,
+                title: 'Реалістичні текстури води',
+                category: 'Графіка',
+                image: 'https://images.unsplash.com/photo-1473448912268-2022ce9509d8?q=80&w=300&auto=format&fit=crop',
+                description: 'Пакет текстур високої роздільної здатності, який додає реалістичні відображення та фізику води у гру.',
+                version: 'v2.1.0',
+                game: 'Minecraft',
+                size: '120 MB'
+            },
+            {
+                id: 3,
+                title: 'Динамічна міні-карта',
+                category: 'Інтерфейс',
+                image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=300&auto=format&fit=crop',
+                description: 'Додає компактну міні-карту з мітками, відображенням біомів та можливістю масштабування в реальному часі.',
+                version: 'v3.0.1',
+                game: 'Minecraft',
+                size: '8 MB'
+            },
+            {
+                id: 4,
+                title: 'Оптимізація звуків бою',
+                category: 'Звук',
+                image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=300&auto=format&fit=crop',
+                description: 'Перероблена звукова сцена для зброї, магії та оточення з підтримкою обʼємного звучання.',
+                version: 'v1.1.5',
+                game: 'Skyrim SE',
+                size: '45 MB'
+            }
+        ];
+
+        const modList = document.getElementById('mod-list');
+        const modModal = document.getElementById('mod-modal');
+        const modModalClose = document.getElementById('mod-modal-close');
+        const modModalTitle = document.getElementById('mod-modal-title');
+        const modModalCategory = document.getElementById('mod-modal-category');
+        const modModalImg = document.getElementById('mod-modal-img');
+        const modModalDesc = document.getElementById('mod-modal-desc');
+        const modModalSpecs = document.getElementById('mod-modal-specs');
+
+        modList.innerHTML = modsData.map(mod => `
+            <article class="mod-item" data-id="${mod.id}">
+                <div>
+                    <h3 class="mod-title">${mod.title}</h3>
+                    <span class="mod-category">Категорія: ${mod.category}</span>
+                </div>
+                <span class="mod-item-btn">Детальніше</span>
+            </article>
+        `).join('');
+
+        modList.addEventListener('click', (event) => {
+            const card = event.target.closest('.mod-item');
+            if (!card) return;
+
+            const modId = Number(card.dataset.id);
+            const mod = modsData.find(item => item.id === modId);
+            if (!mod) return;
+
+            modModalTitle.textContent = mod.title;
+            modModalCategory.textContent = `Категорія: ${mod.category}`;
+            modModalImg.src = mod.image;
+            modModalImg.alt = mod.title;
+            modModalDesc.textContent = mod.description;
+            modModalSpecs.innerHTML = `
+                <tr><td>Версія моду</td><td>${mod.version}</td></tr>
+                <tr><td>Підтримувана гра</td><td>${mod.game}</td></tr>
+                <tr><td>Розмір файлу</td><td>${mod.size}</td></tr>
+            `;
+
+            modModal.classList.add('open');
+        });
+
+        modModalClose.addEventListener('click', () => {
+            modModal.classList.remove('open');
+        });
+
+        modModal.addEventListener('click', (event) => {
+            if (event.target === modModal) {
+                modModal.classList.remove('open');
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modModal.classList.contains('open')) {
+                modModal.classList.remove('open');
+            }
+        });
     </script>
-
-    <div class="auth-modal" id="auth-modal">
-    <div class="auth-modal-content">
-        <span class="auth-close" id="auth-close">&times;</span>
-        <h2>Авторизація</h2>
-        <form id="auth-form" novalidate>
-            <div class="auth-field">
-                <label for="auth-email">Email</label>
-                <input type="email" id="auth-email" placeholder="example@gmail.com">
-                <span class="auth-error" id="email-error"></span>
-            </div>
-            <div class="auth-field">
-                <label for="auth-password">Пароль</label>
-                <input type="password" id="auth-password" placeholder="Мінімум 6 символів">
-                <span class="auth-error" id="password-error"></span>
-            </div>
-            <button type="submit" class="auth-submit">Увійти</button>
-            <div class="auth-success" id="auth-success"></div>
-        </form>
-    </div>
-</div>
-
-<script>
-    const authModal = document.getElementById('auth-modal');
-    const openAuthBtn = document.getElementById('open-auth-btn');
-    const closeAuthBtn = document.getElementById('auth-close');
-    const authForm = document.getElementById('auth-form');
-
-    openAuthBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        authModal.classList.add('open');
-    });
-
-    closeAuthBtn.addEventListener('click', () => {
-        authModal.classList.remove('open');
-    });
-
-    window.addEventListener('click', (e) => {
-        if (e.target === authModal) authModal.classList.remove('open');
-    });
-
-    authForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = document.getElementById('auth-email').value.trim();
-        const password = document.getElementById('auth-password').value.trim();
-        const emailError = document.getElementById('email-error');
-        const passwordError = document.getElementById('password-error');
-        const authSuccess = document.getElementById('auth-success');
-
-        emailError.textContent = '';
-        passwordError.textContent = '';
-        authSuccess.textContent = '';
-
-        let isValid = true;
-
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            emailError.textContent = 'Введіть коректний email';
-            isValid = false;
-        }
-
-        if (password.length < 6) {
-            passwordError.textContent = 'Пароль має містити щонайменше 6 символів';
-            isValid = false;
-        }
-
-        if (isValid) {
-            authSuccess.textContent = 'Успішний вхід!';
-            setTimeout(() => {
-                authModal.classList.remove('open');
-                authForm.reset();
-                authSuccess.textContent = '';
-            }, 1200);
-        }
-    });
-</script>
 </body>
 </html>
