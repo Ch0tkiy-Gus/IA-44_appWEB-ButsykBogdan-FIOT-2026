@@ -19,6 +19,7 @@
         <nav class="main-nav" id="main-nav">
             <a href="index.html">Каталог</a>
             <a href="about.html">Про проєкт</a>
+            <a href="#" id="open-cart-btn">Кошик (<span id="cart-count">0</span>)</a>
             <a href="#" id="open-auth-btn">Увійти</a>
         </nav>
         
@@ -51,9 +52,10 @@
             <section class="mod-catalog">
                 <h2>Популярні модифікації</h2>
                 <p style="color: #6b7280; margin-bottom: 1rem; font-size: 0.9rem;">
-                    Натисніть на будь-яку картку, щоб відкрити детальний опис у модальному вікні.
+                    Натисніть на будь-яку картку, щоб відкрити детальний опис у модальному вікні, або додайте мод у кошик.
                 </p>
                 <div class="mod-list" id="mod-list"></div>
+                <div class="pagination" id="pagination"></div>
             </section>
         </div>
     </main>
@@ -80,6 +82,7 @@
         </div>
     </footer>
 
+    <!-- Модалка авторизації -->
     <div class="auth-modal" id="auth-modal">
         <div class="auth-modal-content">
             <span class="auth-close" id="auth-close">&times;</span>
@@ -101,6 +104,7 @@
         </div>
     </div>
 
+    <!-- Модалка деталей моду (ЛР №6) -->
     <div class="mod-modal" id="mod-modal">
         <div class="mod-modal-content">
             <span class="mod-modal-close" id="mod-modal-close">&times;</span>
@@ -121,15 +125,36 @@
                 </thead>
                 <tbody id="mod-modal-specs"></tbody>
             </table>
+            <button type="button" class="auth-submit" id="modal-add-to-cart" style="margin-top: 1rem;">
+                Додати у кошик
+            </button>
+        </div>
+    </div>
+
+    <!-- Модалка кошика (ЛР №7) -->
+    <div class="mod-modal" id="cart-modal">
+        <div class="mod-modal-content">
+            <span class="mod-modal-close" id="cart-modal-close">&times;</span>
+            <h2>Кошик модифікацій</h2>
+            <div id="cart-items" class="cart-items"></div>
+            <div class="cart-footer">
+                <p>Всього обрано модів: <strong id="cart-total-count">0</strong></p>
+                <div class="cart-actions">
+                    <button type="button" class="cart-clear-btn" id="cart-clear-btn">Очистити кошик</button>
+                    <button type="button" class="auth-submit" id="cart-download-btn" style="width: auto; padding: 0.6rem 1.2rem;">Завантажити все</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
+        /* === Бургер-меню === */
         document.getElementById('burger-btn').addEventListener('click', function() {
             this.classList.toggle('active');
             document.getElementById('main-nav').classList.toggle('active');
         });
 
+        /* === Авторизація === */
         const authModal = document.getElementById('auth-modal');
         const openAuthBtn = document.getElementById('open-auth-btn');
         const closeAuthBtn = document.getElementById('auth-close');
@@ -182,6 +207,7 @@
             }
         });
 
+        /* === Дані каталогу (6 модів для пагінації) === */
         const modsData = [
             {
                 id: 1,
@@ -222,10 +248,164 @@
                 version: 'v1.1.5',
                 game: 'Skyrim SE',
                 size: '45 MB'
+            },
+            {
+                id: 5,
+                title: 'Розширене будівництво',
+                category: 'Геймплей',
+                image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=300&auto=format&fit=crop',
+                description: 'Додає нові будівельні елементи, гнучку систему привʼязки блоків та розширені налаштування фізики опор.',
+                version: 'v1.8.0',
+                game: 'Valheim',
+                size: '22 MB'
+            },
+            {
+                id: 6,
+                title: 'Кінематографічні шейдери',
+                category: 'Графіка',
+                image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=300&auto=format&fit=crop',
+                description: 'Динамічне освітлення, реалістичні тіні, обʼємний туман та покращена кольорокорекція з мінімальною втратою FPS.',
+                version: 'v4.0.3',
+                game: 'Minecraft',
+                size: '64 MB'
             }
         ];
 
+        /* === Пагінація === */
+        const ITEMS_PER_PAGE = 3;
+        let currentPage = 1;
+
         const modList = document.getElementById('mod-list');
+        const paginationContainer = document.getElementById('pagination');
+
+        function renderCatalog() {
+            const totalPages = Math.ceil(modsData.length / ITEMS_PER_PAGE);
+            const start = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = modsData.slice(start, start + ITEMS_PER_PAGE);
+
+            modList.innerHTML = pageItems.map(mod => `
+                <article class="mod-item" data-id="${mod.id}">
+                    <div>
+                        <h3 class="mod-title">${mod.title}</h3>
+                        <span class="mod-category">Категорія: ${mod.category} • ${mod.game}</span>
+                    </div>
+                    <div class="mod-item-actions">
+                        <button type="button" class="add-cart-btn" data-add-id="${mod.id}">У кошик</button>
+                        <span class="mod-item-btn">Детальніше</span>
+                    </div>
+                </article>
+            `).join('');
+
+            let paginationHTML = `
+                <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>←</button>
+            `;
+            for (let i = 1; i <= totalPages; i++) {
+                paginationHTML += `
+                    <button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}">${i}</button>
+                `;
+            }
+            paginationHTML += `
+                <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>→</button>
+            `;
+            paginationContainer.innerHTML = paginationHTML;
+        }
+
+        paginationContainer.addEventListener('click', (event) => {
+            const btn = event.target.closest('.page-btn');
+            if (!btn || btn.disabled) return;
+
+            currentPage = Number(btn.dataset.page);
+            renderCatalog();
+        });
+
+        /* === Кошик (localStorage) === */
+        const CART_KEY = 'modplatform-cart';
+        let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+
+        const openCartBtn = document.getElementById('open-cart-btn');
+        const cartModal = document.getElementById('cart-modal');
+        const cartModalClose = document.getElementById('cart-modal-close');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartCountSpan = document.getElementById('cart-count');
+        const cartTotalCountSpan = document.getElementById('cart-total-count');
+        const cartClearBtn = document.getElementById('cart-clear-btn');
+        const cartDownloadBtn = document.getElementById('cart-download-btn');
+
+        function saveCart() {
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            cartCountSpan.textContent = cart.length;
+            cartTotalCountSpan.textContent = cart.length;
+        }
+
+        function addToCart(modId) {
+            const mod = modsData.find(item => item.id === modId);
+            if (!mod) return;
+
+            if (cart.some(item => item.id === modId)) {
+                alert(`Мод "${mod.title}" уже є у вашому кошику!`);
+                return;
+            }
+
+            cart.push(mod);
+            saveCart();
+        }
+
+        function renderCart() {
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p class="cart-empty">Кошик порожній. Оберіть модифікації з каталогу.</p>';
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.title}</strong>
+                        <div class="mod-category">${item.game} • ${item.size}</div>
+                    </div>
+                    <button type="button" class="cart-remove-btn" data-remove-id="${item.id}">Видалити</button>
+                </div>
+            `).join('');
+        }
+
+        openCartBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            renderCart();
+            cartModal.classList.add('open');
+        });
+
+        cartModalClose.addEventListener('click', () => {
+            cartModal.classList.remove('open');
+        });
+
+        cartModal.addEventListener('click', (e) => {
+            if (e.target === cartModal) cartModal.classList.remove('open');
+        });
+
+        cartItemsContainer.addEventListener('click', (e) => {
+            const removeBtn = e.target.closest('.cart-remove-btn');
+            if (!removeBtn) return;
+
+            const removeId = Number(removeBtn.dataset.removeId);
+            cart = cart.filter(item => item.id !== removeId);
+            saveCart();
+            renderCart();
+        });
+
+        cartClearBtn.addEventListener('click', () => {
+            cart = [];
+            saveCart();
+            renderCart();
+        });
+
+        cartDownloadBtn.addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Кошик порожній!');
+                return;
+            }
+            alert(`Розпочато завантаження ${cart.length} модифікацій!`);
+        });
+
+        /* === Делегування подій на колекції модів (Модалка + У кошик) === */
         const modModal = document.getElementById('mod-modal');
         const modModalClose = document.getElementById('mod-modal-close');
         const modModalTitle = document.getElementById('mod-modal-title');
@@ -233,18 +413,16 @@
         const modModalImg = document.getElementById('mod-modal-img');
         const modModalDesc = document.getElementById('mod-modal-desc');
         const modModalSpecs = document.getElementById('mod-modal-specs');
-
-        modList.innerHTML = modsData.map(mod => `
-            <article class="mod-item" data-id="${mod.id}">
-                <div>
-                    <h3 class="mod-title">${mod.title}</h3>
-                    <span class="mod-category">Категорія: ${mod.category}</span>
-                </div>
-                <span class="mod-item-btn">Детальніше</span>
-            </article>
-        `).join('');
+        const modalAddToCartBtn = document.getElementById('modal-add-to-cart');
+        let activeModId = null;
 
         modList.addEventListener('click', (event) => {
+            const addBtn = event.target.closest('.add-cart-btn');
+            if (addBtn) {
+                addToCart(Number(addBtn.dataset.addId));
+                return;
+            }
+
             const card = event.target.closest('.mod-item');
             if (!card) return;
 
@@ -252,6 +430,7 @@
             const mod = modsData.find(item => item.id === modId);
             if (!mod) return;
 
+            activeModId = mod.id;
             modModalTitle.textContent = mod.title;
             modModalCategory.textContent = `Категорія: ${mod.category}`;
             modModalImg.src = mod.image;
@@ -266,21 +445,30 @@
             modModal.classList.add('open');
         });
 
+        modalAddToCartBtn.addEventListener('click', () => {
+            if (activeModId !== null) {
+                addToCart(activeModId);
+            }
+        });
+
         modModalClose.addEventListener('click', () => {
             modModal.classList.remove('open');
         });
 
         modModal.addEventListener('click', (event) => {
-            if (event.target === modModal) {
-                modModal.classList.remove('open');
-            }
+            if (event.target === modModal) modModal.classList.remove('open');
         });
 
         document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && modModal.classList.contains('open')) {
+            if (event.key === 'Escape') {
                 modModal.classList.remove('open');
+                cartModal.classList.remove('open');
             }
         });
+
+        /* === Початковий рендер === */
+        saveCart();
+        renderCatalog();
     </script>
 </body>
 </html>
